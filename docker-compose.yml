@@ -1,0 +1,35 @@
+services:
+  db:
+    build: ./db
+    container_name: spbu_db
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: appsecret
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "5432:5432"
+
+  web:
+    build: ./app
+    container_name: spbu_app
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: appsecret
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "1337:8000"
+
+volumes:
+  db_data:
